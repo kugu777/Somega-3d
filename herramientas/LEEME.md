@@ -56,7 +56,8 @@ https://kugu777.github.io/Somega-3d/  (la S mayúscula es obligatoria)
 - Medidas: 1823 × 846 × 1859 mm.
 - Mismo aspecto que la ancha: mismo `build_pesadora.py` (girada igual, mismos colores). Su botonera es una caja Schneider XALD04 (gris oscuro, pulsador_1 verde, pulsador_2 rojo) con potenciómetro.
 
-### Selectora hidráulica (adelanto)
+### Selectora hidráulica (adelanto) — QUITADA de la web el 05-12 (Vicente la enseña a clientes y no quiere que se vea)
+- Para volver a ponerla: rehacerla con `build_selectora.py` desde el STEP (sale en `selectora/`) y añadir otra vez su entrada `sel` en `MACHINES` de `lib/catalogo.js`.
 - STEP de origen: `SS26-100-Chasis-conjunto-R29.step` (22-11): chasis, parrillas, tolva, patas regulables y ruedas; sin la parte hidráulica todavía. Ficha `#sel`, archivos `selectora/`. Sale con la etiqueta "Adelanto".
 - Medidas: 2321 × 938 × 1448 mm.
 - Colores (`build_selectora.py`, por color del dibujo): todo inox; bases de goma de las patas y ruedas en negro (las que el dibujo trae en (2,2,2)). Vuelta 180° respecto al STEP (22-11), igual que la encordadora.
