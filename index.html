@@ -172,6 +172,7 @@
 import * as THREE from 'three';
 import { addShadowLight, shadowFloor } from './lib/somega.js?v=20261205a';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { quickLook } from './lib/iphone.js?v=20261205c';
 import { MACHINES, V, items, defaultCfg, parseHash, hashOf, toggle, label, buildMachine, buildItem, sizeMM, itemSize, loadGLB } from './lib/catalogo.js?v=20261205b';
 
 const CFG = Object.fromEntries(MACHINES.map(m => [m.id, defaultCfg(m)]));
@@ -231,7 +232,7 @@ function withShadow(obj) {
   const box = new THREE.Box3().setFromObject(obj), s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
   const p = new THREE.Mesh(new THREE.PlaneGeometry(s.x*1.25, s.z*1.25),
     new THREE.MeshBasicMaterial({ map:SHADOW, transparent:true, depthWrite:false }));
-  p.rotation.x = -Math.PI/2; p.position.set(c.x, 0.002, c.z); p.raycast = () => {}; obj.add(p); return obj;
+  p.rotation.x = -Math.PI/2; p.position.set(c.x, 0.002, c.z); p.raycast = () => {}; p.userData.shadow = true; obj.add(p); return obj;
 }
 async function instance(m) { return withShadow(await buildMachine(m, CFG[m.id])); }
 
@@ -295,7 +296,7 @@ function paintAdd() {
     b.onclick = () => addEntry(m); bar.appendChild(b);
   });
   const c = document.createElement('button'); c.className = 'clear'; c.textContent = 'Vaciar';
-  c.onclick = () => { LAYOUT = []; saveLayout(); showPreview(); }; bar.appendChild(c);
+  c.onclick = () => { LAYOUT = []; saveLayout(); showPreview(); renderCompat(); }; bar.appendChild(c);
 }
 async function addEntry(m) {
   // a la derecha de lo que ya hay, con 0,6 m de paso
@@ -622,8 +623,20 @@ function renderCompat() {
   startBtn.style.display = 'none'; noar.style.display = 'block';
   if (isIOS) {
     noar.innerHTML = 'En iPhone se abre con el visor de Apple:' +
-      (single ? [current] : MACHINES).map(m => `<a rel="ar" href="${m.usdz(CFG[m.id])}"><img alt="" style="display:none">Ver en mi barco: ${single ? label(m, CFG[m.id]) : m.short}</a>`).join('') +
-      (single ? '' : '<a rel="ar" href="las-dos.usdz?v=20261205b"><img alt="" style="display:none">Ver en mi barco: las dos juntas</a>') + camLink;
+      (single ? `<a rel="ar" href="${current.usdz(CFG[current.id])}"><img alt="" style="display:none">Ver en mi barco: ${label(current, CFG[current.id])}</a>`
+              : `<a href="#" id="qlMont">Ver en mi barco: lo montado arriba (${LAYOUT.length} ${LAYOUT.length === 1 ? 'máquina' : 'máquinas'})</a>`) + camLink +
+      (single ? '' : '<p style="margin:10px 0 0;font-size:13px">El visor de Apple enseña lo montado tal cual lo colocaste arriba, de una pieza. Para colocar las máquinas una a una en la cubierta, usa el modo cámara.</p>');
+    const q = $('qlMont');
+    if (q) q.onclick = async ev => {
+      ev.preventDefault();
+      if (!LAYOUT.length) { q.textContent = 'Primero añade máquinas arriba'; return; }
+      q.textContent = 'Preparando… (unos segundos)';
+      try {
+        const url = await quickLook(await conjuntoObj());
+        // por si el iPhone no lo abre solo: el mismo botón queda como enlace directo al visor de Apple
+        q.onclick = null; q.rel = 'ar'; q.href = url; q.innerHTML = '<img alt="" style="display:none">Abrir lo montado en el visor de Apple';
+      } catch (e) { diag('iPhone: ' + e.message); q.textContent = 'No se pudo preparar. Prueba otra vez'; }
+    };
   } else {
     noar.innerHTML = 'Este móvil no tiene realidad aumentada, pero puedes usar el <strong>modo cámara</strong>: ' +
       'las máquinas aparecen sobre la imagen de la cámara a tamaño real (medidas aproximadas).' + camLink +
