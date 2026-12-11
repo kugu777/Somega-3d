@@ -1,6 +1,6 @@
 # Catálogo SOMEGA en 3D y realidad aumentada – estado y cómo seguir
 
-Actualizado: 23-11-2026 (catálogo con extras)
+Actualizado: 11-12-2026 (catálogo con extras)
 
 ## Enlace público
 https://kugu777.github.io/Somega-3d/  (la S mayúscula es obligatoria)
@@ -14,16 +14,15 @@ https://kugu777.github.io/Somega-3d/  (la S mayúscula es obligatoria)
 - **Catálogo** con las máquinas. Al tocar una se abre su ficha: 3D girando en 360° (botón ↻ 360°), medidas de la configuración elegida, botón "Ver en mi barco".
 - **Configurador** en la ficha: grupos de opciones ("elige una", como la parrilla) y extras que se marcan o desmarcan. Se montan en su sitio en el 3D, en la realidad aumentada y en el modo cámara. "Ver 360°" enseña cada pieza sola.
 - Botones "Pedir presupuesto" (de momento lleva a maquinariabatea.com) y "Compartir esta configuración".
-- **Guía "Cómo se usa"** (`tutorial/`, enlazada arriba en la portada): cómo poner dos máquinas juntas en iPhone (A: Monta tu cubierta + visor de Apple; B: modo cámara) y Android. Las fotos (`tutorial/1-4.jpg`) son capturas de la web; rehacerlas si cambian los botones.
-- **Monta tu cubierta** (portada): se añaden las máquinas que se quieran (también repetidas) con los botones ＋; tocar una la selecciona, arrastrarla la mueve por el suelo (cuadrícula de 1 m) y se gira con ⟲15° ⟳15° ↻90°; "Quitar" y "Vaciar". Se guarda en el móvil (`localStorage` `somega-conjunto`). En realidad aumentada y en modo cámara sale el botón **＋ Lo montado** para poner todo el conjunto de una vez, con su colocación.
-- **Varias máquinas a la vez** en realidad aumentada (WebXR de Chrome) y en modo cámara: se elige la máquina arriba y se toca el suelo para ponerla; luego se elige otra y se pone también. Tocar una la selecciona; **arrastrarla con el dedo la mueve**; abajo ⟲15° ⟳15° ↻90°, "Mover al círculo/centro", "Quitar" y "Listo" (la suelta). En realidad aumentada los botones van **dibujados dentro de la escena, pegados a la cámara** (no como botones de página "dom-overlay", que en el móvil de Vicente no salían): se ven en cualquier móvil. Para verlos en el ordenador: `index.html?hudtest#mesa`. Al tocar, solo cuentan las chapas, no las aristas dibujadas (antes, con las aristas, cualquier toque cerca de una máquina la seleccionaba en vez de poner otra: arreglado el 23-11).
+- **Guía "Cómo se usa"** (`tutorial/`, enlazada arriba en la portada): cómo ver una máquina en el barco en iPhone, Android y modo cámara. Fotos `tutorial/1,2,4.jpg` (capturas de la web; rehacerlas si cambian los botones).
+- **Una máquina cada vez** (11-12, pedido de Vicente): se quitó "Monta tu cubierta" y "＋ Lo montado". La portada es solo el catálogo; en la ficha, "Ver en mi barco" pone esa máquina (con sus extras). En realidad aumentada y modo cámara arriba solo sale la máquina elegida y Salir; si ya está puesta, tocar otro sitio del suelo la lleva allí.
+- En realidad aumentada y modo cámara: arrastrar la máquina la mueve; abajo ⟲15° ⟳15° ↻90°, Mover al círculo/centro, Quitar y Listo. En realidad aumentada los botones van dibujados dentro de la escena (salen en cualquier móvil; ver en el ordenador con `index.html?hudtest#mesa`). Al tocar solo cuentan las chapas, no las aristas.
 - **Modo cámara** para móviles sin realidad aumentada: la cámara de fondo y la máquina encima. Usa el giroscopio, la inclinación o el acelerómetro si los hay; si no hay ninguno, se mira con el dedo. Arrastrando sobre la máquina se gira. La altura del móvil se ajusta a mano (1,40 m de serie). Las medidas son aproximadas.
-- **iPhone, lo montado**: en la portada, el botón "Ver en mi barco: lo montado arriba" hace el USDZ en el propio móvil (`lib/iphone.js`, con `USDZExporter` de three r170 en `lib/jsm/exporters/`) con las máquinas de "Monta tu cubierta" tal como se colocaron, y lo abre en el visor de Apple. Dos pesadoras ≈ 36 MB y unos segundos. Sustituye al antiguo "las dos juntas" fijo.
 - **iPhone, tamaño real fijo**: todos los enlaces al visor de Apple llevan `#allowsContentScaling=0` para que no se pueda agrandar ni encoger con dos dedos (comprobado: el USDZ de lo montado mide exactamente lo mismo que en la web).
 - **iPhone**: el visor de Apple no dibuja aristas ni el tono por chapa y no deja poner varias máquinas ni botones: para eso, en iPhone, el **modo cámara**. Desde el 05-12 `glb2usdz.py` reparte el inox en 6 grises por chapa (0,30–0,56), poco metálico, para que no se vea todo blanco; `catalogo_usdz.py` y `las_dos_usdz.py` lo usan. Visor de Apple (USDZ) para cada máquina y para las dos juntas (`las-dos.usdz`: mesa de serie + encordadora, rehecho el 18-11).
 - **Acabado**: inox metalizado mate (más oscuro desde el 05-12: `INOX` en `lib/somega.js`, color 0x8e959e, y aristas casi negras más marcadas; en iPhone, ver abajo), aristas dibujadas (más de 28°), sombras reales y un tono algo distinto en cada chapa.
 - Las máquinas, sus opciones y los archivos están en **`lib/catalogo.js`** (lo usan `index.html` y `camara.html`).
-- Las URLs de los modelos llevan versión (`V` en `lib/catalogo.js`, ahora `20261123b`). **Hay que subirla cada vez que se cambie un modelo** (y el `?v=` con que se importa `catalogo.js` en `index.html` y `camara.html`); si no, el móvil sigue usando el modelo viejo que tiene guardado.
+- Las URLs de los modelos llevan versión (`V` en `lib/catalogo.js`, ahora `20261211a`). **Hay que subirla cada vez que se cambie un modelo** (y el `?v=` con que se importa `catalogo.js` en `index.html` y `camara.html`); si no, el móvil sigue usando el modelo viejo que tiene guardado.
 
 ## Máquinas
 ### Mesa vibradora 220 V
@@ -64,6 +63,15 @@ https://kugu777.github.io/Somega-3d/  (la S mayúscula es obligatoria)
 - STEP de origen: `SS26-100-Chasis-conjunto-R29.step` (22-11): chasis, parrillas, tolva, patas regulables y ruedas; sin la parte hidráulica todavía. Ficha `#sel`, archivos `selectora/`. Sale con la etiqueta "Adelanto".
 - Medidas: 2321 × 938 × 1448 mm.
 - Colores (`build_selectora.py`, por color del dibujo): todo inox; bases de goma de las patas y ruedas en negro (las que el dibujo trae en (2,2,2)). Vuelta 180° respecto al STEP (22-11), igual que la encordadora.
+
+### Dos pesadoras en paralelo con tolva única
+- STEP de origen: `SOMEGA_2_pesadoras_paralelo_tolva_unica.step` (11-12, 140 MB). Ficha `#pes2`, archivos `pesadora/pesadoras-dobles.*`.
+- Medidas: 1823 × 1691 × 1859 mm.
+- Mismos colores y giro que la pesadora: `build_pesadora.py` (las piezas vienen como `M1_…` y `M2_…`; se quita ese prefijo para los colores). Malla: `step2glb.py … 1.0 0.6`.
+
+## GLB comprimidos (11-12)
+- Todos los GLB de la web van comprimidos con **gltfpack** (`npm i gltfpack`, `gltfpack -i entrada.glb -o salida.glb -cc -kn -km`): unas 10 veces menos (pesadora 16,8 → 1,6 MB). La web los abre con `MeshoptDecoder` (`lib/jsm/libs/meshopt_decoder.module.js`).
+- **Orden**: primero el GLB normal (de `build_*.py`), con él el USDZ (`glb2usdz.py` no lee GLB comprimidos) y al final comprimir el GLB.
 
 ## Cómo añadir extras a una máquina
 1. STEP de la máquina y de cada extra **con el mismo origen** (exportados desde el mismo conjunto).

@@ -3,11 +3,12 @@ Todo inox, salvo: pegatinas de peligro eléctrico con sus colores (interior amar
 pulsador_1 verde y pulsador_2 rojo; solo la banda de rodadura de las ruedas azul (el resto de la goma negro); rodamientos UCF204, sensor inductivo y sus tuercas M18 negros; bandas (cintas de
 cangilones) azules; tacos de goma de las patas negros.
 Uso: python3 build_pesadora.py raw.glb salida.glb"""
-import os, sys, numpy as np, trimesh
+import os, re, sys, numpy as np, trimesh
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_v3 as B3
 
 def cls(name):
+    name = re.sub(r'^M\d+_', '', name)   # conjuntos de varias pesadoras: M1_..., M2_...
     if name.startswith('metacrilato'): return 'cristal'
     if name.startswith('cierre_pulsador_puerta_armario_visor_boton') or name.startswith('cierre_pulsador_puerta_armario_visor_cuerpo'): return 'negro'
     if name.startswith('pegatina_peligro') and '_amarillo_' in name: return 'amarillo'   # colores originales
@@ -37,7 +38,7 @@ for node in s.graph.nodes_geometry:
     mm.apply_transform(ROT)
     k = cls(name)
     if k == 'goma':
-        gomas.setdefault(name.split('_goma_')[1].rstrip('_0123456789'), []).append(mm); continue
+        gomas.setdefault(re.sub(r'(_\d+)+$', '', name), []).append(mm); continue   # una por rueda (con M1_/M2_ si hay varias pesadoras)
     g.setdefault(k, []).append(mm)
 # ruedas: eje = lado más corto; banda de rodadura = caras en el borde exterior
 for wheel, parts in gomas.items():
