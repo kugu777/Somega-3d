@@ -17,6 +17,8 @@
   .sub { margin:0 18px 12px; color:var(--muted); font-size:14px; line-height:1.45; }
   .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:10px; padding:0 18px; }
   .card { background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:12px; cursor:pointer; text-align:left; color:var(--ink); font:inherit; }
+  .card canvas.thumb { display:block; width:calc(100% + 24px); height:130px; margin:-12px -12px 8px; border-radius:12px 12px 0 0;
+    background:radial-gradient(ellipse at 50% 45%, #22315a 0%, rgba(11,23,48,0) 75%); }
   .card b { display:block; font-size:15px; margin-bottom:4px; }
   .card span { font-size:12px; color:var(--muted); display:block; line-height:1.5; }
   .card .note { display:inline-block; font-size:11px; font-weight:600; color:#ffd27a; background:rgba(255,190,60,.15); border-radius:999px; padding:2px 8px; vertical-align:2px; }
@@ -27,7 +29,7 @@
   .chips span { background:rgba(255,255,255,.07); border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; }
   .chips b { font-weight:650; }
 
-  #view { position:relative; height:52vh; min-height:320px; margin-top:10px;
+  #view { position:relative; height:38vh; min-height:240px; max-height:420px; margin-top:10px;
     background: radial-gradient(ellipse at 50% 40%, #1d2b4d 0%, var(--navy) 70%); }
   #view canvas { display:block; width:100%; height:100%; touch-action:none; }
   #loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:14px; pointer-events:none; }
@@ -220,6 +222,8 @@ function withShadow(obj) {
 async function instance(m) { return withShadow(await buildMachine(m, CFG[m.id])); }
 
 function resize() {
+  tSized = false;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const w = view.clientWidth, h = view.clientHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
 }
@@ -231,7 +235,7 @@ function frame() {
   controls.target.copy(c);
   // que quepa entera también en móvil vertical (campo horizontal estrecho)
   const v = THREE.MathUtils.degToRad(camera.fov) / 2, h = Math.atan(Math.tan(v) * camera.aspect);
-  const dist = (size / 2) / Math.sin(Math.min(v, h)) * 1.05;
+  const dist = (size / 2) / Math.sin(Math.min(v, h)) * 0.85;   // más cerca: la vista es más baja
   camera.position.copy(c).add(new THREE.Vector3(0.75, 0.5, 0.9).normalize().multiplyScalar(dist));
   controls.update();
 }
@@ -255,15 +259,39 @@ async function showPreview(reframe = true) {
 }
 
 // ---------- catálogo ----------
+// ---------- miniaturas 3D del catálogo (girando) ----------
+// Un solo dibujante 3D para todas: cada fotograma pinta una máquina y la copia a su tarjeta.
+const TW = 360, TH = 260, thumbs = [], tScene = new THREE.Scene(), tCam = new THREE.PerspectiveCamera(32, TW / TH, 0.01, 50);
+tScene.environment = scene.environment;
+tScene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.8));
+{ const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(3, 5, 4); tScene.add(d); }
+let tFrame = 0; var tSized = false;   // var: resize() lo usa antes de llegar aquí
+function renderThumbs(t) {
+  if (!tSized) { renderer.setPixelRatio(1); renderer.setSize(TW, TH, false); tSized = true; }
+  const ready = thumbs.filter(x => x.obj); if (!ready.length) return;
+  const th = ready[tFrame++ % ready.length];
+  ready.forEach(x => x.obj.visible = x === th);
+  const a = t * 0.0005 + thumbs.indexOf(th) * 1.3, d = th.r / Math.sin(THREE.MathUtils.degToRad(tCam.fov / 2)) * 0.95;
+  tCam.position.set(th.c.x + Math.sin(a) * d * 0.85, th.c.y + d * 0.42, th.c.z + Math.cos(a) * d * 0.85);
+  tCam.lookAt(th.c);
+  renderer.render(tScene, tCam);
+  th.ctx.clearRect(0, 0, TW, TH); th.ctx.drawImage(renderer.domElement, 0, 0, TW, TH);
+}
 const cards = $('cards');
 MACHINES.forEach(m => {
   const b = document.createElement('button'); b.className = 'card';
   const n = items(m).length;
   const opts = n ? m.groups.map(g => g.one ? `${g.items.length} ${g.title.toLowerCase()}s a elegir` : `${g.items.length} extra${g.items.length > 1 ? 's' : ''}`).join(' · ') : 'Sin extras por ahora';
-  b.innerHTML = `<b>${m.name}${m.note ? ` <span class="note">${m.note}</span>` : ''}</b><span id="cd-${m.id}">…</span><span>${opts}</span><em>Ver en 360° y extras ›</em>`;
+  b.innerHTML = `<canvas class="thumb" width="${TW}" height="${TH}"></canvas><b>${m.name}${m.note ? ` <span class="note">${m.note}</span>` : ''}</b><span id="cd-${m.id}">…</span><span>${opts}</span><em>Ver en 360° y extras ›</em>`;
   b.onclick = () => { location.hash = m.id; };
   cards.appendChild(b);
-  buildMachine(m, defaultCfg(m)).then(o => { const s = sizeMM(o); $('cd-' + m.id).textContent = `${s.L} × ${s.W} × ${s.H} mm`; });
+  const th = { canvas: b.querySelector('canvas'), obj: null, r: 1, c: new THREE.Vector3() };
+  th.ctx = th.canvas.getContext('2d'); thumbs.push(th);
+  buildMachine(m, defaultCfg(m)).then(o => {
+    const s = sizeMM(o); $('cd-' + m.id).textContent = `${s.L} × ${s.W} × ${s.H} mm`;
+    const box = new THREE.Box3().setFromObject(o); box.getCenter(th.c); th.r = box.getSize(new THREE.Vector3()).length() / 2;
+    o.visible = false; tScene.add(o); th.obj = o;
+  });
 });
 
 function paintConfig() {
@@ -481,6 +509,7 @@ async function startAR() {
 }
 
 renderer.setAnimationLoop((t, frame) => {
+  if (!single && !renderer.xr.isPresenting) { renderThumbs(t); return; }   // portada: miniaturas
   if (frame && hitSource) {
     const ref = renderer.xr.getReferenceSpace(), r = frame.getHitTestResults(hitSource);
     if (r.length) {
